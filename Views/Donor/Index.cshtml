@@ -1,0 +1,53 @@
+@model List<Donor>
+@{ ViewData["Title"] = "Find Donors"; }
+<h2 class="mb-3">Find Blood Donors</h2>
+
+<form class="row g-2 mb-4" method="get">
+  <div class="col-md-3">
+    <select name="bloodGroup" class="form-select">
+      <option value="">Any Blood Group</option>
+      @foreach (var bg in Donor.BloodGroups)
+      {
+        <option value="@bg" selected="@(ViewBag.BloodGroup == bg)">@bg</option>
+      }
+    </select>
+  </div>
+  <div class="col-md-3"><input name="city" value="@ViewBag.City" class="form-control" placeholder="City" /></div>
+  <div class="col-md-2 d-grid"><button class="btn btn-danger">Search</button></div>
+  <div class="col-md-2 d-grid"><a class="btn btn-outline-secondary" asp-action="Index">Reset</a></div>
+</form>
+
+@if (!Model.Any())
+{
+  <div class="alert alert-warning">Koi donor nahi mila.</div>
+}
+else
+{
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-danger">
+        <tr><th>Name</th><th>Age</th><th>Gender</th><th>Blood</th><th>Phone</th><th>City</th><th>Registered</th><th></th></tr>
+      </thead>
+      <tbody>
+      @foreach (var d in Model)
+      {
+        <tr>
+          <td>@d.Name</td>
+          <td>@d.Age</td>
+          <td>@d.Gender</td>
+          <td><span class="badge bg-danger fs-6">@d.BloodGroup</span></td>
+          <td><a href="tel:@d.Phone">@d.Phone</a></td>
+          <td>@d.City</td>
+          <td>@d.RegisteredOn.ToString("dd MMM yyyy")</td>
+          <td>
+            <form asp-action="Delete" method="post" onsubmit="return confirm('Delete this donor?');">
+              <input type="hidden" name="id" value="@d.Id" />
+              <button class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+      }
+      </tbody>
+    </table>
+  </div>
+}
